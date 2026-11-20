@@ -1,0 +1,15 @@
+{
+  "name": "Kos Mbak Merry - .NET 10 + MySQL",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:dev-10.0-noble",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "enableNonRootDocker": true,
+      "moby": true
+    }
+  },
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "Kos Mbak Merry (MVC + API)" }
+  }
+}
