@@ -1,8 +1,58 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model KosMbakMerry.Models.Dashboard
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Kamar</h6>
+                <h2>@Model.TotalKamar</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Kamar Terisi</h6>
+                <h2 class="text-success">@Model.KamarTerisi</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Kamar Kosong</h6>
+                <h2 class="text-primary">@Model.KamarKosong</h2>
+                <a asp-controller="Kamar" asp-action="Index" asp-route-status="Kosong" class="btn btn-outline-primary btn-sm">Lihat kamar kosong</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Penghuni</h6>
+                <h2>@Model.TotalPenghuni</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-danger mt-2">
+    <div class="card-body">
+        <h6 class="text-muted">Total Tunggakan</h6>
+        <h2 class="text-danger">Rp @Model.TotalTunggakan.ToString("N0")</h2>
+        <a asp-controller="Tunggakan" asp-action="Index" class="btn btn-outline-danger btn-sm">Lihat Laporan Tunggakan</a>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Kamar" asp-action="Index" class="btn btn-primary">Daftar Kamar</a>
+    <a asp-controller="Penghuni" asp-action="Index" class="btn btn-secondary">Daftar Penghuni</a>
 </div>
