@@ -1,0 +1,82 @@
+@using KosMbakMerry.Models
+@model Kamar
+@{
+    ViewData["Title"] = "Detail Kamar " + Model.NomorKamar;
+    List<Penghuni> daftarPenghuni = ViewBag.DaftarPenghuni;
+}
+
+<h2 class="mb-4">Detail Kamar @Model.NomorKamar</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <table class="table table-borderless mb-0">
+            <tr>
+                <th class="text-muted" style="width: 200px;">Nomor Kamar</th>
+                <td>@Model.NomorKamar</td>
+            </tr>
+            <tr>
+                <th class="text-muted">Harga Bulanan</th>
+                <td>Rp @Model.HargaBulanan.ToString("N0")</td>
+            </tr>
+            <tr>
+                <th class="text-muted">Status</th>
+                <td>
+                    @if (Model.Status == "Terisi")
+                    {
+                        <span class="badge bg-success">Terisi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">Kosong</span>
+                    }
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<h4 class="mb-3">Penghuni</h4>
+
+@if (daftarPenghuni.Count > 0)
+{
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nama</th>
+                <th>No HP</th>
+                <th>Tanggal Masuk</th>
+                <th>Pembayaran</th>
+                <th>Status Pembayaran</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Penghuni p in daftarPenghuni)
+            {
+                int tunggakan = Model.HargaBulanan - p.Pembayaran;
+
+                <tr>
+                    <td>@p.Nama</td>
+                    <td>@p.NoHp</td>
+                    <td>@p.TanggalMasuk.ToString("dd/MM/yyyy")</td>
+                    <td>Rp @p.Pembayaran.ToString("N0")</td>
+                    <td>
+                        @if (tunggakan > 0)
+                        {
+                            <span class="badge bg-danger">Menunggak Rp @tunggakan.ToString("N0")</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Lunas</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Kamar ini belum ada penghuninya.</p>
+}
+
+<a asp-controller="Kamar" asp-action="Index" class="btn btn-secondary mt-3">Kembali ke Daftar</a>
