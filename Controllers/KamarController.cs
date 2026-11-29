@@ -1,7 +1,7 @@
 //Nama : Chris Maruli Siagian
 //NIM : 2481004
-//Nama : Fajar Raja Nico Nainggolan
-//NIM: 2481023
+//Nama : Nico Fajar Raja Nainggolan
+//NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
 using Microsoft.AspNetCore.Mvc;
 using KosMbakMerry.Data;
@@ -18,80 +18,17 @@ namespace KosMbakMerry.Controllers
             _db = db;
         }
 
-        public IActionResult Index(string cari = "", string status = "")
-        {
-            List<Kamar> semuaKamar = _db.Kamar.ToList();
-            List<Kamar> hasil = new List<Kamar>();
-
-            foreach (Kamar k in semuaKamar)
-            {
-                bool cocokNomor = true;
-                bool cocokStatus = true;
-
-                if (cari != "")
-                {
-                    cocokNomor = k.NomorKamar.ToUpper().Contains(cari.ToUpper());
-                }
-
-                if (status != "")
-                {
-                    cocokStatus = (k.Status == status);
-                }
-
-                if (cocokNomor && cocokStatus)
-                {
-                    hasil.Add(k);
-                }
-            }
-
-            ViewBag.Cari = cari;
-            ViewBag.Status = status;
-
-            return View(hasil);
-        }
-
-        public IActionResult Detail(int id)
-        {
-            Kamar? kamar = _db.Kamar.Find(id);
-
-            if (kamar == null)
-            {
-                return NotFound();
-            }
-
-            
-            List<Penghuni> semuaPenghuni = _db.Penghuni.ToList();
-            List<Penghuni> penghuniKamarIni = new List<Penghuni>();
-
-            foreach (Penghuni p in semuaPenghuni)
-            {
-                if (p.KamarId == id)
-                {
-                    penghuniKamarIni.Add(p);
-                }
-            }
-
-            ViewBag.DaftarPenghuni = penghuniKamarIni;
-
-            return View(kamar);
-        }
-
-        
         public IActionResult Create()
         {
             return View("Form", new Kamar());
         }
 
-        
         [HttpPost]
         public IActionResult Create(Kamar kamar)
         {
-            
             if (ModelState.IsValid)
             {
-                List<Kamar> semuaKamar = _db.Kamar.ToList();
-
-                foreach (Kamar k in semuaKamar)
+                foreach (Kamar k in _db.Kamar.ToList())
                 {
                     if (k.NomorKamar.ToUpper() == kamar.NomorKamar.ToUpper())
                     {
@@ -107,18 +44,15 @@ namespace KosMbakMerry.Controllers
 
             kamar.Id = 0;
             kamar.Status = "Kosong";
-
             _db.Kamar.Add(kamar);
             _db.SaveChanges();
 
-            TempData["Sukses"] = "Kamar berhasil ditambahkan.";
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", "Home");
         }
 
         public IActionResult Edit(int id)
         {
             Kamar? kamar = _db.Kamar.Find(id);
-
             if (kamar == null)
             {
                 return NotFound();
@@ -131,7 +65,6 @@ namespace KosMbakMerry.Controllers
         public IActionResult Edit(int id, Kamar kamar)
         {
             Kamar? kamarLama = _db.Kamar.Find(id);
-
             if (kamarLama == null)
             {
                 return NotFound();
@@ -145,36 +78,52 @@ namespace KosMbakMerry.Controllers
             kamarLama.HargaBulanan = kamar.HargaBulanan;
             _db.SaveChanges();
 
-            TempData["Sukses"] = "Kamar berhasil diubah.";
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]
         public IActionResult Delete(int id)
         {
             Kamar? kamar = _db.Kamar.Find(id);
-
             if (kamar == null)
             {
                 return NotFound();
             }
 
-            List<Penghuni> semuaPenghuni = _db.Penghuni.ToList();
+            bool masihDihuni = false;
+            bool punyaRiwayat = false;
 
-            foreach (Penghuni p in semuaPenghuni)
+            foreach (Penghuni p in _db.Penghuni.ToList())
             {
                 if (p.KamarId == id)
                 {
-                    TempData["Error"] = "Kamar masih ditempati penghuni, tidak bisa dihapus.";
-                    return RedirectToAction("Index");
+                    if (p.TanggalKeluar == null)
+                    {
+                        masihDihuni = true;
+                    }
+                    else
+                    {
+                        punyaRiwayat = true;
+                    }
                 }
+            }
+
+            if (masihDihuni)
+            {
+                TempData["Error"] = "Kamar ini tidak bisa dihapus karena masih ada penghuninya.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (punyaRiwayat)
+            {
+                TempData["Error"] = "Kamar ini punya riwayat penghuni, tidak bisa dihapus.";
+                return RedirectToAction("Index", "Home");
             }
 
             _db.Kamar.Remove(kamar);
             _db.SaveChanges();
 
-            TempData["Sukses"] = "Kamar berhasil dihapus.";
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", "Home");
         }
     }
 }
