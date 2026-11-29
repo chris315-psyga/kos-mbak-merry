@@ -5,12 +5,13 @@ namespace KosMbakMerry.Data
 {
     public class ApplicationDbContext : DbContext
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options): base(options)
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
 
-        public DbSet<Kamar> Kamar {get; set; }
-        public DbSet<Penghuni> Penghuni {get; set; }
+        public DbSet<Kamar> Kamar { get; set; }
+        public DbSet<Penghuni> Penghuni { get; set; }
+        public DbSet<Pembayaran> Pembayaran { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -38,6 +39,16 @@ namespace KosMbakMerry.Data
             .HasOne(p => p.Kamar)
             .WithMany()
             .HasForeignKey(p => p.KamarId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Pembayaran>()
+            .Property(p => p.Periode)
+            .HasMaxLength(7);
+
+            modelBuilder.Entity<Pembayaran>()
+            .HasOne(p => p.Penghuni)
+            .WithMany()
+            .HasForeignKey(p => p.PenghuniId)
             .OnDelete(DeleteBehavior.Restrict);
         }
     }

@@ -51,6 +51,35 @@ namespace KosMbakMerry.Migrations
                     b.ToTable("Kamar");
                 });
 
+            modelBuilder.Entity("KosMbakMerry.Models.Pembayaran", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Jumlah")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PenghuniId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Periode")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("varchar(7)");
+
+                    b.Property<DateTime>("TanggalBayar")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PenghuniId");
+
+                    b.ToTable("Pembayaran");
+                });
+
             modelBuilder.Entity("KosMbakMerry.Models.Penghuni", b =>
                 {
                     b.Property<int>("Id")
@@ -75,6 +104,9 @@ namespace KosMbakMerry.Migrations
                     b.Property<int>("Pembayaran")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("TanggalKeluar")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("TanggalMasuk")
                         .HasColumnType("datetime(6)");
 
@@ -83,6 +115,17 @@ namespace KosMbakMerry.Migrations
                     b.HasIndex("KamarId");
 
                     b.ToTable("Penghuni");
+                });
+
+            modelBuilder.Entity("KosMbakMerry.Models.Pembayaran", b =>
+                {
+                    b.HasOne("KosMbakMerry.Models.Penghuni", "Penghuni")
+                        .WithMany()
+                        .HasForeignKey("PenghuniId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Penghuni");
                 });
 
             modelBuilder.Entity("KosMbakMerry.Models.Penghuni", b =>

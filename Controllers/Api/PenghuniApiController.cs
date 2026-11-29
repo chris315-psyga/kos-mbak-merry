@@ -2,7 +2,8 @@
 //NIM : 2481004
 //Nama : Nico Fajar Raja Nainggolan
 //NIM : 2481023
-//Mata Kuliah : Pemrograman Framework .NET
+//Mata Kuliah: Pemrograman Framework .NET
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using KosMbakMerry.Data;
@@ -22,39 +23,49 @@ public class PenghuniApiController : ControllerBase
         _db = db;
     }
 
-    // GET /api/penghuni
     [HttpGet]
-    public async Task<ActionResult<List<Penghuni>>> GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        return Ok(await _db.Penghuni.AsNoTracking()
+        var daftar = await _db.Penghuni
+            .AsNoTracking()
             .Include(p => p.Kamar)
-            .OrderBy(p => p.Id).ToListAsync());
+            .Where(p => p.TanggalKeluar == null)
+            .OrderBy(p => p.Id)
+            .ToListAsync();
+
+        return Ok(daftar);
     }
 
-    // GET /api/penghuni/{id}
     [HttpGet("{id}")]
-    public async Task<ActionResult<Penghuni>> GetById(int id)
+    public async Task<IActionResult> GetById(int id)
     {
-        var penghuni = await _db.Penghuni.AsNoTracking()
+        var penghuni = await _db.Penghuni
+            .AsNoTracking()
             .Include(p => p.Kamar)
-            .FirstOrDefaultAsync(p => p.Id == id);
-        return penghuni is null
-            ? NotFound(new { message = "Penghuni tidak ditemukan." })
-            : Ok(penghuni);
+            .FirstOrDefaultAsync(p => p.Id == id && p.TanggalKeluar == null);
+
+        if (penghuni == null)
+        {
+            return NotFound("Penghuni tidak ditemukan.");
+        }
+
+        return Ok(penghuni);
     }
 
-    // POST /api/penghuni
     [HttpPost]
-    public async Task<ActionResult<Penghuni>> Create(
-        PenghuniWriteRequest request)
+    public async Task<IActionResult> Create(PenghuniWriteRequest request)
     {
-        var kamar = await _db.Kamar
-            .FirstOrDefaultAsync(k => k.Id == request.KamarId);
-        if (kamar is null)
-            return BadRequest(new { message = "Kamar tidak ditemukan." });
+        var kamar = await _db.Kamar.FirstOrDefaultAsync(k => k.Id == request.KamarId);
+
+        if (kamar == null)
+        {
+            return BadRequest("Kamar tidak ditemukan.");
+        }
 
         if (kamar.Status == "Terisi")
-            return Conflict(new { message = "Kamar sudah terisi." });
+        {
+            return Conflict("Kamar sudah terisi.");
+        }
 
         var penghuni = new Penghuni
         {
@@ -69,25 +80,24 @@ public class PenghuniApiController : ControllerBase
         _db.Penghuni.Add(penghuni);
         await _db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById),
-            new { id = penghuni.Id }, penghuni);
+        return CreatedAtAction(nameof(GetById), new { id = penghuni.Id }, penghuni);
     }
 
-    // PUT /api/penghuni/{id}
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(
-        int id, PenghuniWriteRequest request)
+    public async Task<IActionResult> Update(int id, PenghuniWriteRequest request)
     {
         var penghuni = await _db.Penghuni
-            .FirstOrDefaultAsync(p => p.Id == id);
-        if (penghuni is null)
-            return NotFound(new { message = "Penghuni tidak ditemukan." });
+            .FirstOrDefaultAsync(p => p.Id == id && p.TanggalKeluar == null);
+
+        if (penghuni == null)
+        {
+            return NotFound("Penghuni tidak ditemukan.");
+        }
 
         if (penghuni.KamarId != request.KamarId)
-            return BadRequest(new
-            {
-                message = "Kamar penghuni tidak bisa diubah lewat PUT."
-            });
+        {
+            return BadRequest("Kamar penghuni tidak bisa diubah.");
+        }
 
         penghuni.Nama = request.Nama;
         penghuni.NoHp = request.NoHp;
@@ -95,25 +105,32 @@ public class PenghuniApiController : ControllerBase
         penghuni.Pembayaran = request.Pembayaran;
 
         await _db.SaveChangesAsync();
+
         return NoContent();
     }
 
-    // DELETE /api/penghuni/{id}
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         var penghuni = await _db.Penghuni
-            .FirstOrDefaultAsync(p => p.Id == id);
-        if (penghuni is null)
-            return NotFound(new { message = "Penghuni tidak ditemukan." });
+            .FirstOrDefaultAsync(p => p.Id == id && p.TanggalKeluar == null);
 
-        var kamar = await _db.Kamar
-            .FirstOrDefaultAsync(k => k.Id == penghuni.KamarId);
-        if (kamar is not null)
+        if (penghuni == null)
+        {
+            return NotFound("Penghuni tidak ditemukan.");
+        }
+
+        var kamar = await _db.Kamar.FirstOrDefaultAsync(k => k.Id == penghuni.KamarId);
+
+        if (kamar != null)
+        {
             kamar.Status = "Kosong";
+        }
 
-        _db.Penghuni.Remove(penghuni);
+        penghuni.TanggalKeluar = DateTime.Today;
+
         await _db.SaveChangesAsync();
+
         return NoContent();
     }
 }

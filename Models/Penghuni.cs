@@ -19,6 +19,8 @@ namespace KosMbakMerry.Models
 
         public DateTime TanggalMasuk {get; set; } = DateTime.Today;
 
+        public DateTime? TanggalKeluar { get; set; } 
+
         [Range(0, 100000000)]
         public int Pembayaran {get; set; }
 

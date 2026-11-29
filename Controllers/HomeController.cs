@@ -1,5 +1,7 @@
 //Nama : Chris Maruli Siagian
 //NIM : 2481004
+//Nama : Nico Fajar Raja Nainggolan
+//NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -17,45 +19,26 @@ namespace KosMbakMerry.Controllers
             _db = db;
         }
 
-        // Halaman Dashboard
         public IActionResult Index()
         {
-            Dashboard model = new Dashboard();
+            List<Kamar> daftarKamar = _db.Kamar.OrderBy(k => k.NomorKamar).ToList();
+            List<Penghuni> daftarPenghuni = new List<Penghuni>();
+            Dictionary<int, string> namaPenghuni = new Dictionary<int, string>();
 
-            List<Kamar> semuaKamar = _db.Kamar.ToList();
-            List<Penghuni> semuaPenghuni = _db.Penghuni.ToList();
-
-            model.TotalKamar = semuaKamar.Count;
-            model.TotalPenghuni = semuaPenghuni.Count;
-
-            foreach (Kamar k in semuaKamar)
+            foreach (Penghuni p in _db.Penghuni.ToList())
             {
-                if (k.Status == "Terisi")
+                if (p.TanggalKeluar == null)
                 {
-                    model.KamarTerisi = model.KamarTerisi + 1;
-                }
-                else if (k.Status == "Kosong")
-                {
-                    model.KamarKosong = model.KamarKosong + 1;
+                    p.Kamar = _db.Kamar.Find(p.KamarId);
+                    daftarPenghuni.Add(p);
+                    namaPenghuni[p.KamarId] = p.Nama;
                 }
             }
 
-            int total = 0;
-            foreach (Penghuni p in semuaPenghuni)
-            {
-                Kamar? kamar = _db.Kamar.Find(p.KamarId);
-                if (kamar != null)
-                {
-                    int tunggakan = kamar.HargaBulanan - p.Pembayaran;
-                    if (tunggakan > 0)
-                    {
-                        total = total + tunggakan;
-                    }
-                }
-            }
-            model.TotalTunggakan = total;
+            ViewBag.DaftarKamar = daftarKamar;
+            ViewBag.NamaPenghuni = namaPenghuni;
 
-            return View(model);
+            return View(daftarPenghuni);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
