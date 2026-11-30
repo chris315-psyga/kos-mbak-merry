@@ -1,0 +1,151 @@
+﻿@* Nama : Chris Maruli Siagian *@
+@* NIM : 2481004 *@
+@* Nama : Nico Fajar Raja Nainggolan *@
+@* NIM : 2481023 *@
+@* Mata Kuliah: Pemrograman Framework .NET *@
+@using System.Globalization
+@using KosMbakMerry.Models
+@model Pembayaran
+@{
+    ViewData["Title"] = "Pembayaran";
+    var bulan = (string)ViewBag.Bulan;
+    var daftarPenghuni = (List<Penghuni>)ViewBag.DaftarPenghuni;
+    var status = (List<StatusBulan>)ViewBag.Status;
+    var daftar = (List<RiwayatBayar>)ViewBag.Daftar;
+    var rupiah = new CultureInfo("id-ID");
+    string periodeForm = string.IsNullOrEmpty(Model.Periode) ? bulan : Model.Periode;
+
+    string Warna(string s)
+    {
+        if (s == "Lunas") return "bg-success";
+        if (s == "Cicilan") return "bg-warning text-dark";
+        return "bg-danger";
+    }
+}
+
+<h1 class="mb-3">Pembayaran</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Catat pembayaran</h2>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Penghuni</label>
+                    <select name="PenghuniId" class="form-select">
+                        @foreach (var p in daftarPenghuni)
+                        {
+                            <option value="@p.Id" selected="@(p.Id == Model.PenghuniId)">@p.Nama (@p.Kamar?.NomorKamar)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Untuk bulan</label>
+                    <input type="month" name="Periode" value="@periodeForm" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="TanggalBayar" class="form-label">Tanggal bayar</label>
+                    <input asp-for="TanggalBayar" type="date" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Jumlah" class="form-label">Jumlah (Rp)</label>
+                    <input asp-for="Jumlah" class="form-control" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">Simpan pembayaran</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Status pembayaran per bulan</h2>
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="month" name="bulan" value="@bulan" class="form-control" />
+                <button type="submit" class="btn btn-outline-primary">Tampilkan</button>
+            </form>
+        </div>
+
+        @if (status.Count == 0)
+        {
+            <p class="text-muted mb-0">Belum ada penghuni yang masuk pada bulan ini.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Penghuni</th>
+                        <th>Kamar</th>
+                        <th>Tagihan</th>
+                        <th>Dibayar</th>
+                        <th>Sisa</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in status)
+                    {
+                        <tr>
+                            <td>@s.Nama</td>
+                            <td>@s.NomorKamar</td>
+                            <td>Rp @s.Tagihan.ToString("N0", rupiah)</td>
+                            <td>Rp @s.Dibayar.ToString("N0", rupiah)</td>
+                            <td>Rp @s.Sisa.ToString("N0", rupiah)</td>
+                            <td><span class="badge @Warna(s.Status)">@s.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Daftar pembayaran</h2>
+
+        @if (daftar.Count == 0)
+        {
+            <p class="text-muted mb-0">Belum ada pembayaran.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Penghuni</th>
+                        <th>Kamar</th>
+                        <th>Bulan</th>
+                        <th>Jumlah</th>
+                        <th>Status bulan itu</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in daftar)
+                    {
+                        <tr>
+                            <td>@r.Data.TanggalBayar.ToString("dd/MM/yyyy")</td>
+                            <td>@r.Bulan.Nama</td>
+                            <td>@r.Bulan.NomorKamar</td>
+                            <td>@r.Data.Periode</td>
+                            <td>Rp @r.Data.Jumlah.ToString("N0", rupiah)</td>
+                            <td><span class="badge @Warna(r.Bulan.Status)">@r.Bulan.Status</span></td>
+                            <td>
+                                <form asp-action="Delete" asp-route-id="@r.Data.Id" asp-route-bulan="@bulan" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
