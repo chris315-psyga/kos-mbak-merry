@@ -3,6 +3,7 @@
 //Nama : Nico Fajar Raja Nainggolan
 //NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;

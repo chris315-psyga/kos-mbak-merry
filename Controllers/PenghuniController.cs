@@ -4,11 +4,13 @@
 //NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using KosMbakMerry.Data;
 using KosMbakMerry.Models;
 
 namespace KosMbakMerry.Controllers
 {
+    [Authorize]
     public class PenghuniController : Controller
     {
         private readonly ApplicationDbContext _db;

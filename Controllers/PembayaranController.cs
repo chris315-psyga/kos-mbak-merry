@@ -3,13 +3,15 @@
 //Nama : Nico Fajar Raja Nainggolan
 //NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Globalization;
 using KosMbakMerry.Data;
 using KosMbakMerry.Models;
 
 namespace KosMbakMerry.Controllers
 {
+    [Authorize]
     public class PembayaranController : Controller
     {
         private readonly ApplicationDbContext _db;
