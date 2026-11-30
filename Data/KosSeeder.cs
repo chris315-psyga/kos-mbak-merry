@@ -30,7 +30,6 @@ namespace KosMbakMerry.Data
                 Nama = "Prabowo",
                 NoHp = "081234567801",
                 TanggalMasuk = new DateTime(2026, 8, 1),
-                Pembayaran = 750000,
                 KamarId = a1.Id
             },
             new Penghuni
@@ -38,7 +37,6 @@ namespace KosMbakMerry.Data
                 Nama = "Gibran",
                 NoHp = "082256782412",
                 TanggalMasuk = new DateTime(2026, 9, 1),
-                Pembayaran = 500000,
                 KamarId = a2.Id
             },
             new Penghuni
@@ -46,7 +44,6 @@ namespace KosMbakMerry.Data
                 Nama = "Teddy",
                 NoHp = "082364992056",
                 TanggalMasuk = new DateTime(2026, 7, 15),
-                Pembayaran = 750000,
                 KamarId = a3.Id
             },
             new Penghuni
@@ -54,7 +51,6 @@ namespace KosMbakMerry.Data
                 Nama = "Bahlil",
                 NoHp = "081256001023",
                 TanggalMasuk = new DateTime(2026, 10, 1),
-                Pembayaran = 750000,
                 KamarId = a4.Id
             },
             new Penghuni
@@ -62,7 +58,6 @@ namespace KosMbakMerry.Data
                 Nama = "Dadan",
                 NoHp = "081396774560",
                 TanggalMasuk = new DateTime(2026, 10, 1),
-                Pembayaran = 750000,
                 KamarId = a5.Id
             },
             new Penghuni
@@ -70,7 +65,6 @@ namespace KosMbakMerry.Data
                 Nama = "Raffi",
                 NoHp = "081234002948",
                 TanggalMasuk = new DateTime(2026, 10, 1),
-                Pembayaran = 750000,
                 KamarId = a6.Id
             }
             );
