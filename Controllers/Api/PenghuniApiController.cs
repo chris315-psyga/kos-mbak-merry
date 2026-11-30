@@ -72,7 +72,6 @@ public class PenghuniApiController : ControllerBase
             Nama = request.Nama,
             NoHp = request.NoHp,
             TanggalMasuk = request.TanggalMasuk,
-            Pembayaran = request.Pembayaran,
             KamarId = request.KamarId
         };
 
@@ -102,7 +101,6 @@ public class PenghuniApiController : ControllerBase
         penghuni.Nama = request.Nama;
         penghuni.NoHp = request.NoHp;
         penghuni.TanggalMasuk = request.TanggalMasuk;
-        penghuni.Pembayaran = request.Pembayaran;
 
         await _db.SaveChangesAsync();
 

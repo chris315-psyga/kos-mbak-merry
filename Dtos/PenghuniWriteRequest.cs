@@ -17,8 +17,6 @@ public class PenghuniWriteRequest
 
     public DateTime TanggalMasuk { get; set; } = DateTime.Today;
 
-    [Range(0, 100000000)]
-    public int Pembayaran { get; set; }
 
     [Range(1, int.MaxValue)]
     public int KamarId { get; set; }
