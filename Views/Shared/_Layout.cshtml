@@ -16,14 +16,22 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="Index">Beranda</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Pembayaran" asp-action="Index">Pembayaran</a>
-                    </li>
-                </ul>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Beranda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Pembayaran" asp-action="Index">Pembayaran</a>
+                        </li>
+                    </ul>
+
+                    <form asp-controller="Akun" asp-action="Logout" method="post" class="d-flex align-items-center">
+                        <span class="navbar-text text-white me-3">@User.Identity.Name</span>
+                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                    </form>
+                }
             </div>
         </div>
     </nav>
