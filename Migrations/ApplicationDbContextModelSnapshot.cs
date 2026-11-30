@@ -101,9 +101,6 @@ namespace KosMbakMerry.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
-                    b.Property<int>("Pembayaran")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("TanggalKeluar")
                         .HasColumnType("datetime(6)");
 

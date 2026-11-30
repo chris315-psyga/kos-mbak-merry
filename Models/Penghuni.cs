@@ -21,8 +21,6 @@ namespace KosMbakMerry.Models
 
         public DateTime? TanggalKeluar { get; set; } 
 
-        [Range(0, 100000000)]
-        public int Pembayaran {get; set; }
 
         [Range(1, int.MaxValue)]
         public int KamarId {get; set;}
