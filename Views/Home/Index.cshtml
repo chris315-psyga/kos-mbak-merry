@@ -1,58 +1,127 @@
-﻿@model KosMbakMerry.Models.Dashboard
+﻿
+@using System.Globalization
+@using KosMbakMerry.Models
+@model List<Penghuni>
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Beranda";
+    var daftarKamar = (List<Kamar>)ViewBag.DaftarKamar;
+    var namaPenghuni = (Dictionary<int, string>)ViewBag.NamaPenghuni;
+    var rupiah = new CultureInfo("id-ID");
+}
+<style>
+    body {
+        background-image: url('@Url.Content("~/Images/wallpaper.jpeg")');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    main h1 {
+        color: #fff;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .card {
+        background-color: rgba(255, 255, 255, 0.92);
+    }
+
+    footer {
+        background-color: rgba(255, 255, 255, 0.85);
+    }
+</style>
+<h1 class="mb-3">Beranda</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<h2 class="mb-4">Dashboard</h2>
-
-<div class="row">
-    <div class="col-md-3 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Total Kamar</h6>
-                <h2>@Model.TotalKamar</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Kamar Terisi</h6>
-                <h2 class="text-success">@Model.KamarTerisi</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Kamar Kosong</h6>
-                <h2 class="text-primary">@Model.KamarKosong</h2>
-                <a asp-controller="Kamar" asp-action="Index" asp-route-status="Kosong" class="btn btn-outline-primary btn-sm">Lihat kamar kosong</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Total Penghuni</h6>
-                <h2>@Model.TotalPenghuni</h2>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card border-danger mt-2">
+<div class="card mb-4">
     <div class="card-body">
-        <h6 class="text-muted">Total Tunggakan</h6>
-        <h2 class="text-danger">Rp @Model.TotalTunggakan.ToString("N0")</h2>
-        <a asp-controller="Tunggakan" asp-action="Index" class="btn btn-outline-danger btn-sm">Lihat Laporan Tunggakan</a>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Kamar</h2>
+            <a asp-controller="Kamar" asp-action="Create" class="btn btn-primary btn-sm">+ Tambah Kamar</a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nomor Kamar</th>
+                    <th>Harga / Bulan</th>
+                    <th>Status</th>
+                    <th>Penghuni</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int no = 1;
+                }
+                @foreach (var k in daftarKamar)
+                {
+                    <tr>
+                        <td>@no</td>
+                        <td>@k.NomorKamar</td>
+                        <td>Rp @k.HargaBulanan.ToString("N0", rupiah)</td>
+                        <td>
+                            @if (k.Status == "Terisi")
+                            {
+                                <span class="badge bg-success">Terisi</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Kosong</span>
+                            }
+                        </td>
+                        <td>@(namaPenghuni.ContainsKey(k.Id) ? namaPenghuni[k.Id] : "-")</td>
+                        <td>
+                            <a asp-controller="Kamar" asp-action="Edit" asp-route-id="@k.Id" class="btn btn-outline-warning btn-sm">Edit</a>
+                            <form asp-controller="Kamar" asp-action="Delete" asp-route-id="@k.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    no++;
+                }
+            </tbody>
+        </table>
     </div>
 </div>
 
-<div class="mt-4">
-    <a asp-controller="Kamar" asp-action="Index" class="btn btn-primary">Daftar Kamar</a>
-    <a asp-controller="Penghuni" asp-action="Index" class="btn btn-secondary">Daftar Penghuni</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Penghuni</h2>
+            <a asp-controller="Penghuni" asp-action="Create" class="btn btn-primary btn-sm">+ Tambah Penghuni</a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>No HP</th>
+                    <th>Kamar</th>
+                    <th>Tanggal masuk</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Nama</td>
+                        <td>@p.NoHp</td>
+                        <td>@p.Kamar?.NomorKamar</td>
+                        <td>@p.TanggalMasuk.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <a asp-controller="Penghuni" asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-warning btn-sm">Edit</a>
+                            <form asp-controller="Penghuni" asp-action="Keluar" asp-route-id="@p.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Keluar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

@@ -1,0 +1,76 @@
+﻿@* Nama : Chris Maruli Siagian *@
+@* NIM : 2481004 *@
+@* Nama : Nico Fajar Raja Nainggolan *@
+@* NIM : 2481023 *@
+@* Mata Kuliah: Pemrograman Framework .NET *@
+@using System.Globalization
+@using KosMbakMerry.Models
+@model Penghuni
+@{
+    bool tambah = Model.Id == 0;
+    ViewData["Title"] = tambah ? "Tambah Penghuni" : "Edit Penghuni";
+    var rupiah = new CultureInfo("id-ID");
+}
+
+<div class="card" style="max-width: 640px;">
+    <div class="card-body">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+        <form asp-action="@(tambah ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Nama" class="form-label">Nama</label>
+                <input asp-for="Nama" class="form-control" />
+                <span asp-validation-for="Nama" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NoHp" class="form-label">No HP</label>
+                <input asp-for="NoHp" class="form-control" />
+                <span asp-validation-for="NoHp" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TanggalMasuk" class="form-label">Tanggal masuk</label>
+                <input asp-for="TanggalMasuk" type="date" class="form-control" />
+                <span asp-validation-for="TanggalMasuk" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kamar</label>
+                @if (tambah)
+                {
+                    var kamarKosong = (List<Kamar>)ViewBag.KamarKosong;
+                    @if (kamarKosong.Count == 0)
+                    {
+                        <div class="alert alert-warning">Tidak ada kamar kosong. Tambah kamar dulu di Beranda.</div>
+                    }
+                    else
+                    {
+                        <select name="KamarId" class="form-select">
+                            @foreach (var k in kamarKosong)
+                            {
+                                <option value="@k.Id" selected="@(k.Id == Model.KamarId)">
+                                    @k.NomorKamar · Rp @k.HargaBulanan.ToString("N0", rupiah) / bulan
+                                </option>
+                            }
+                        </select>
+                        <div class="form-text">Hanya kamar yang berstatus Kosong yang tampil.</div>
+                    }
+                    <span asp-validation-for="KamarId" class="text-danger"></span>
+                }
+                else
+                {
+                    <input class="form-control" value="@ViewBag.NomorKamar" readonly />
+                    <div class="form-text">Kamar tidak bisa diubah. Kalau pindah kamar, catat Keluar lalu tambah penghuni baru.</div>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-success">Simpan</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

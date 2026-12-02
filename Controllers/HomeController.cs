@@ -3,13 +3,15 @@
 //Nama : Nico Fajar Raja Nainggolan
 //NIM : 2481023
 //Mata Kuliah: Pemrograman Framework .NET
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Diagnostics;
 using KosMbakMerry.Data;
 using KosMbakMerry.Models;
 
 namespace KosMbakMerry.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -41,6 +43,7 @@ namespace KosMbakMerry.Controllers
             return View(daftarPenghuni);
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
