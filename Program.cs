@@ -1,11 +1,14 @@
+//Nama : Chris Maruli Siagian
+//NIM : 2481004
+//Nama : Nico Fajar Raja Nainggolan
+//NIM : 2481023
+//Mata Kuliah: Pemrograman Framework .NET
 using Microsoft.EntityFrameworkCore;
 using KosMbakMerry.Data;
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// BARU: login memakai cookie
 builder.Services.AddAuthentication("Cookies")
     .AddCookie("Cookies", options =>
     {
