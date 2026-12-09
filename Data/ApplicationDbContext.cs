@@ -1,3 +1,9 @@
+//Nama : Chris Maruli Siagian
+//NIM : 2481004
+//Nama : Nico Fajar Raja Nainggolan
+//NIM : 2481023
+//Mata Kuliah: Pemrograman Framework .NET
+
 using Microsoft.EntityFrameworkCore;
 using KosMbakMerry.Models;
 
